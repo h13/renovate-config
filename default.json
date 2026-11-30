@@ -23,6 +23,14 @@
   ],
   "packageRules": [
     {
+      "description": [
+        "https://docs.renovatebot.com/presets-security/#securityminimumreleaseagenpm"
+      ],
+      "matchDatasources": ["npm"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
       "matchUpdateTypes": ["patch", "pin", "digest"],
       "automerge": true
     },
