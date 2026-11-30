@@ -3,6 +3,7 @@
   "description": ["Base Renovate config for h13 repositories"],
   "extends": ["config:best-practices"],
   "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
   "timezone": "Asia/Tokyo",
   "schedule": ["after 9pm and before 11:59pm on sunday", "before 6am on monday"],
   "prConcurrentLimit": 10,
