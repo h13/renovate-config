@@ -119,6 +119,21 @@ assert "A5 devDependencies catch-all precedes node groups" '
 assert "A6 minimumReleaseAgeBehaviour is timestamp-required" '
   .minimumReleaseAgeBehaviour == "timestamp-required"'
 
+# A7: A1 generalized to every datasource — wherever any rule sets an age,
+# the last matching rule must land at >= 7 days (null resets are exempt).
+assert "A7 no datasource resolves below 7 days" '
+  def mins: capture("(?<n>[0-9]+) (?<u>minute|hour|day|week|month|year)s?")
+    | (.n|tonumber) * ({minute:1,hour:60,day:1440,week:10080,month:43200,year:525600}[.u]);
+  . as $root
+  | ([$root.packageRules[] | select(.minimumReleaseAge != null) | .matchDatasources // ["*"]]
+     | flatten | unique) as $dss
+  | [$dss[] as $ds
+     | [$root.packageRules[]
+        | select(.minimumReleaseAge != null)
+        | select((.matchDatasources // ["*"]) | (index($ds) or index("*")))]
+     | last.minimumReleaseAge | try mins catch 0]
+  | all(. >= 10080)'
+
 [ "$fails" -eq 0 ] || {
   echo "$fails check(s) failed" >&2
   exit 1
