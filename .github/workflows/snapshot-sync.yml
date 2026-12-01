@@ -1,0 +1,54 @@
+name: Snapshot Sync
+
+permissions:
+  contents: read
+
+on:
+  # Fires after a merge that can move the resolved config: a renovate
+  # version bump (validate.yml) or a preset change whose author forgot
+  # the snapshot. Pushes of GITHUB_TOKEN commits never start workflows,
+  # so the refresh PR this creates cannot loop.
+  push:
+    branches: [main]
+    paths:
+      - "default.json"
+      - ".github/workflows/validate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: snapshot-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Refresh snapshot (fails if a policy invariant breaks)
+        run: tests/run.sh --update
+
+      - name: Open an auto-merge PR if the snapshot changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ci/snapshot-refresh-${{ github.run_id }}
+        run: |
+          if git diff --quiet -- tests/snapshots; then
+            echo "snapshot already in sync"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add tests/snapshots
+          git commit -m "chore: refresh resolved-config snapshot"
+          git push -u origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "chore: refresh resolved-config snapshot" \
+            --body "Automated refresh after a merge moved the resolved config. The diff below is the effective policy change; invariants passed before this PR was opened."
+          gh workflow run validate.yml --ref "$BRANCH"
+          gh pr merge "$BRANCH" --auto --merge --delete-branch
