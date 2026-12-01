@@ -71,12 +71,6 @@ dependency type, so rules for stacks a repository doesn't use never match.
 
 - Providers: automerge disabled (infrastructure changes require review)
 
-## Deprecated preset aliases
-
-`node`, `go`, `php`, `github-actions`, and `opentofu` remain as aliases of the
-default preset, so existing `extends` entries keep working. Migrate consumers
-to `github>h13/renovate-config` and these aliases will be removed.
-
 ## Ecosystem
 
 | Repo                                                          | Role                                                    |
