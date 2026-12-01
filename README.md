@@ -30,20 +30,21 @@ dependency type, so rules for stacks a repository doesn't use never match.
   dependencies (`devDependencies` / `require-dev`), where a broken update
   fails CI instead of production
 - Major updates: labeled `breaking`, no automerge
-- Security alerts: bypass schedule and waiting period; automerge follows the
-  same rules (major and production 0.x minor require review)
+- Security alerts: bypass the schedule and waiting period
 - PR limits: 10 concurrent, 4/hour
 
 ### Node.js
 
-- Dev dependencies: grouped into single PR
-- oxc toolchain (oxlint, oxfmt): grouped into single PR
-- Stylelint/PostCSS: grouped into single PR
-- Testing (jest, vitest, mocha, chai, sinon, c8, nyc): grouped into single PR
-- `@types/*`: grouped into single PR
-- Bundler (webpack, vite, esbuild, rollup, tsup, turbopack): grouped into single PR
-- swc: grouped into single PR
-- pnpm: own group
+One PR per group:
+
+- dev dependencies (catch-all)
+- oxc toolchain (oxlint, oxfmt)
+- Stylelint/PostCSS
+- testing (jest, vitest, mocha, chai, sinon, c8, nyc)
+- `@types/*`
+- bundler (webpack, vite, esbuild, rollup, tsup, turbopack)
+- swc
+- pnpm
 
 ### Go
 
@@ -53,17 +54,21 @@ dependency type, so rules for stacks a repository doesn't use never match.
 ### PHP
 
 - `rangeStrategy`: update-lockfile (respect composer.json ranges)
-- PHPStan: grouped into single PR
-- PHPUnit: grouped into single PR
-- Code style tools (php-cs-fixer, etc.): grouped into single PR
-- Psalm: grouped into single PR
-- Rector: grouped into single PR
+
+One PR per group:
+
+- PHPStan
+- PHPUnit
+- code style (php-cs-fixer, etc.)
+- Psalm
+- Rector
 
 ### GitHub Actions
 
-- Minor/patch updates: grouped into single PR
-- Digest updates: grouped into single PR
-- Major updates: individual PRs (not automerged)
+One PR per group:
+
+- minor/patch updates
+- digest updates
 
 ### OpenTofu
 
