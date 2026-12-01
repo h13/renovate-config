@@ -20,7 +20,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  # Runs npm-installed code (renovate, oxfmt), so it holds no write
+  # permissions and no persisted git credentials; the result crosses to
+  # the commit job only as an artifact.
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.refresh.outputs.changed }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Refresh snapshot (fails if a policy invariant breaks)
+        id: refresh
+        run: |
+          tests/run.sh --update
+          if git diff --quiet -- tests/snapshots; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "snapshot already in sync"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.refresh.outputs.changed == 'true'
+        with:
+          name: snapshot
+          path: tests/snapshots/resolved-config.json
+
+  # Holds the write token but never executes npm code or anything the
+  # refresh job could have planted in its workspace.
+  commit:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -29,10 +62,12 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
-      - name: Refresh snapshot (fails if a policy invariant breaks)
-        run: tests/run.sh --update
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snapshot
+          path: tests/snapshots
 
-      - name: Open an auto-merge PR if the snapshot changed
+      - name: Open an auto-merge PR
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ci/snapshot-refresh-${{ github.run_id }}
