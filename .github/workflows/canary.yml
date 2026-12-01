@@ -6,8 +6,11 @@ permissions:
 on:
   schedule:
     # Daily, 10:00 JST. Red means renovate@latest (what the Mend app will
-    # soon run) resolves this preset differently from the pinned snapshot,
-    # or breaks a policy invariant — days before the version-bump PR lands.
+    # soon run) breaks a policy invariant — days before the version-bump
+    # PR lands. Benign snapshot churn only warns in the log: the pin bump
+    # waits out minimumReleaseAge (7 days), so hard mode would stay red
+    # for up to a week over changes that soft mode + snapshot-sync absorb
+    # automatically anyway.
     - cron: "0 1 * * *"
   workflow_dispatch:
 
@@ -20,4 +23,5 @@ jobs:
       - name: Resolved-config tests against renovate@latest
         env:
           RENOVATE_TEST_VERSION: latest
+          SNAPSHOT_MODE: soft
         run: tests/run.sh

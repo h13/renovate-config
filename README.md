@@ -83,8 +83,8 @@ against a snapshot plus policy invariants; refresh the snapshot with
 Automation around the snapshot:
 
 - [Canary](.github/workflows/canary.yml) runs the tests daily against
-  `renovate@latest`, flagging upstream preset changes before the pinned
-  version catches up
+  `renovate@latest`: red means an upcoming renovate release breaks a policy
+  invariant; benign snapshot churn only warns in its log
 - [Snapshot Sync](.github/workflows/snapshot-sync.yml) refreshes the
   snapshot through an auto-merge PR after a merge moves the resolved config;
   on renovate's own version-bump PRs the snapshot check is a warning
