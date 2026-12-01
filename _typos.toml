@@ -1,2 +1,7 @@
+[files]
+# Generated snapshot of renovate's resolved config; full of manager names
+# (paket, edn, ...) that read as typos.
+extend-exclude = ["tests/snapshots/"]
+
 [default.extend-words]
 symplify = "symplify"
