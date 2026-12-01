@@ -25,15 +25,13 @@ on:
       - "*.jsonc"
       - "tests/**"
       - ".github/workflows/**"
+  # No path filter: all jobs are required status checks on the protected
+  # main branch, so every pull request must report them.
   pull_request:
     branches: [main]
-    paths:
-      - "*.json"
-      - "*.md"
-      - "*.toml"
-      - "*.jsonc"
-      - "tests/**"
-      - ".github/workflows/**"
+  # Lets snapshot-sync re-trigger checks on branches it pushes with
+  # GITHUB_TOKEN (such pushes never start workflows by themselves).
+  workflow_dispatch:
 
 jobs:
   validate:
@@ -50,6 +48,11 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
       - name: Resolved-config tests
+        env:
+          # On renovate's own version-bump PRs a snapshot mismatch is the
+          # expected churn: warn there, and let snapshot-sync refresh the
+          # snapshot right after the merge. Invariants always fail hard.
+          SNAPSHOT_MODE: ${{ (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'renovate[bot]' && startsWith(github.head_ref, 'renovate/')) && 'soft' || 'hard' }}
         run: tests/run.sh
 
   oxfmt:

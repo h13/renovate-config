@@ -1,0 +1,89 @@
+name: Snapshot Sync
+
+permissions:
+  contents: read
+
+on:
+  # Fires after a merge that can move the resolved config: a renovate
+  # version bump (validate.yml) or a preset change whose author forgot
+  # the snapshot. Pushes of GITHUB_TOKEN commits never start workflows,
+  # so the refresh PR this creates cannot loop.
+  push:
+    branches: [main]
+    paths:
+      - "default.json"
+      - ".github/workflows/validate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: snapshot-sync
+  cancel-in-progress: false
+
+jobs:
+  # Runs npm-installed code (renovate, oxfmt), so it holds no write
+  # permissions and no persisted git credentials; the result crosses to
+  # the commit job only as an artifact.
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.refresh.outputs.changed }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Refresh snapshot (fails if a policy invariant breaks)
+        id: refresh
+        run: |
+          tests/run.sh --update
+          if git diff --quiet -- tests/snapshots; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "snapshot already in sync"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.refresh.outputs.changed == 'true'
+        with:
+          name: snapshot
+          path: tests/snapshots/resolved-config.json
+
+  # Holds the write token but never executes npm code or anything the
+  # refresh job could have planted in its workspace.
+  commit:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snapshot
+          path: tests/snapshots
+
+      - name: Open an auto-merge PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ci/snapshot-refresh-${{ github.run_id }}
+        run: |
+          if git diff --quiet -- tests/snapshots; then
+            echo "snapshot already in sync"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add tests/snapshots
+          git commit -m "chore: refresh resolved-config snapshot"
+          git push -u origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "chore: refresh resolved-config snapshot" \
+            --body "Automated refresh after a merge moved the resolved config. The diff below is the effective policy change; invariants passed before this PR was opened."
+          gh workflow run validate.yml --ref "$BRANCH"
+          gh pr merge "$BRANCH" --auto --merge --delete-branch

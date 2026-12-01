@@ -80,6 +80,16 @@ One PR per group:
 against a snapshot plus policy invariants; refresh the snapshot with
 `tests/run.sh --update` after reviewing an intended change.
 
+Automation around the snapshot:
+
+- [Canary](.github/workflows/canary.yml) runs the tests daily against
+  `renovate@latest`, flagging upstream preset changes before the pinned
+  version catches up
+- [Snapshot Sync](.github/workflows/snapshot-sync.yml) refreshes the
+  snapshot through an auto-merge PR after a merge moves the resolved config;
+  on renovate's own version-bump PRs the snapshot check is a warning
+  (invariants still fail hard)
+
 ## Ecosystem
 
 | Repo                                                          | Role                                                    |

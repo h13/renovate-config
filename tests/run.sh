@@ -9,11 +9,20 @@
 #
 # Requires: npx (Node.js), jq. Uses the renovate version pinned in
 # .github/workflows/validate.yml so local runs match CI.
+#
+# Environment:
+#   RENOVATE_TEST_VERSION  resolve with this renovate version instead of the
+#                          pin (the canary workflow passes "latest")
+#   SNAPSHOT_MODE=soft     a snapshot mismatch warns instead of failing;
+#                          invariants still fail hard (used on renovate bump
+#                          PRs, where the mismatch is the expected churn and
+#                          snapshot-sync refreshes the file after merge)
 # shellcheck disable=SC2016 # $-names in single-quoted assertions are jq variables
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SNAPSHOT="$ROOT/tests/snapshots/resolved-config.json"
+SNAPSHOT_MODE="${SNAPSHOT_MODE:-hard}"
 UPDATE=false
 [ "${1:-}" = "--update" ] && UPDATE=true
 
@@ -21,7 +30,7 @@ pinned_version() { # pinned_version <depName> — reads the version pinned in va
   awk -v dep="depName=$1\$" '$0 ~ dep {getline; gsub(/[":]/,"",$2); print $2; exit}' \
     "$ROOT/.github/workflows/validate.yml"
 }
-RENOVATE_VERSION="$(pinned_version renovate)"
+RENOVATE_VERSION="${RENOVATE_TEST_VERSION:-$(pinned_version renovate)}"
 OXFMT_VERSION="$(pinned_version oxfmt)"
 if [ -z "$RENOVATE_VERSION" ] || [ -z "$OXFMT_VERSION" ]; then
   echo "FATAL: could not read pinned versions from validate.yml" >&2
@@ -71,9 +80,14 @@ elif [ ! -f "$SNAPSHOT" ]; then
   echo "FAIL: snapshot missing; run tests/run.sh --update" >&2
   fails=$((fails + 1))
 elif ! diff -u "$SNAPSHOT" "$RESOLVED" >"$WORKDIR/snapshot.diff"; then
-  echo "FAIL: resolved config differs from snapshot (tests/run.sh --update after reviewing):" >&2
-  cat "$WORKDIR/snapshot.diff" >&2
-  fails=$((fails + 1))
+  if [ "$SNAPSHOT_MODE" = "soft" ]; then
+    echo "WARN: resolved config differs from snapshot (soft mode; snapshot-sync refreshes it after merge):" >&2
+    cat "$WORKDIR/snapshot.diff" >&2
+  else
+    echo "FAIL: resolved config differs from snapshot (tests/run.sh --update after reviewing):" >&2
+    cat "$WORKDIR/snapshot.diff" >&2
+    fails=$((fails + 1))
+  fi
 else
   echo "PASS: snapshot"
 fi
