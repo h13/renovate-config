@@ -69,6 +69,12 @@ dependency type, so rules for stacks a repository doesn't use never match.
 
 - Providers: automerge disabled (infrastructure changes require review)
 
+## Development
+
+`tests/run.sh` resolves the preset (presets expanded, offline) and checks it
+against a snapshot plus policy invariants; refresh the snapshot with
+`tests/run.sh --update` after reviewing an intended change.
+
 ## Ecosystem
 
 | Repo                                                          | Role                                                    |
