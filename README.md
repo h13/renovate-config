@@ -67,8 +67,6 @@ dependency type, so rules for stacks a repository doesn't use never match.
 
 ### OpenTofu
 
-(OpenTofu files are handled by Renovate's `terraform` manager)
-
 - Providers: automerge disabled (infrastructure changes require review)
 
 ## Ecosystem
