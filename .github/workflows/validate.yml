@@ -3,14 +3,6 @@ name: Validate
 permissions:
   contents: read
 
-env:
-  # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: "45.1.0"
-  # renovate: datasource=npm depName=oxfmt
-  OXFMT_VERSION: "0.80.0"
-  # renovate: datasource=npm depName=markdownlint-cli2
-  MARKDOWNLINT_CLI2_VERSION: "0.24.2"
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -23,14 +15,15 @@ on:
       - "*.md"
       - "*.toml"
       - "*.jsonc"
+      - "*.yaml"
       - "tests/**"
+      - ".github/actions/**"
       - ".github/workflows/**"
-  # No path filter: all jobs are required status checks on the protected
-  # main branch, so every pull request must report them.
+      - ".github/zizmor.yml"
+  # No paths: every PR must report the required status checks.
   pull_request:
     branches: [main]
-  # Lets snapshot-sync re-trigger checks on branches it pushes with
-  # GITHUB_TOKEN (such pushes never start workflows by themselves).
+  # Lets snapshot-sync re-trigger checks on its GITHUB_TOKEN pushes.
   workflow_dispatch:
 
 jobs:
@@ -38,20 +31,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
 
       - name: Validate Renovate config
-        run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator *.json
+        # package.json / package-lock.json are not Renovate configs.
+        run: pnpm exec renovate-config-validator default.json renovate.json
 
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
 
       - name: Resolved-config tests
         env:
-          # On renovate's own version-bump PRs a snapshot mismatch is the
-          # expected churn: warn there, and let snapshot-sync refresh the
-          # snapshot right after the merge. Invariants always fail hard.
+          # Bump-PR snapshot churn only warns; snapshot-sync refreshes it after merge.
           SNAPSHOT_MODE: ${{ (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'renovate[bot]' && startsWith(github.head_ref, 'renovate/')) && 'soft' || 'hard' }}
         run: tests/run.sh
 
@@ -59,28 +59,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
-      - name: Install oxfmt
-        run: npm install -g "oxfmt@${OXFMT_VERSION}"
+      - uses: ./.github/actions/setup
 
       - name: Format check
-        run: oxfmt --check .
+        run: pnpm exec oxfmt --check .
 
   markdownlint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
-      - name: Install markdownlint-cli2
-        run: npm install -g "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}"
+      - uses: ./.github/actions/setup
 
       - name: Lint Markdown
-        run: markdownlint-cli2 '**/*.md'
+        run: pnpm exec markdownlint-cli2 '**/*.md'
 
   actionlint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - uses: reviewdog/action-actionlint@ae857e78c1b42b3d0a49637181b09d3d56d402b4 # v1.84.1
 
@@ -88,5 +92,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
+
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # renovate: datasource=pypi depName=zizmor
+          version: "1.33.1"
+          advanced-security: "false"
+          annotations: "true"

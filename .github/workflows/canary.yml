@@ -5,12 +5,7 @@ permissions:
 
 on:
   schedule:
-    # Daily, 10:00 JST. Red means renovate@latest (what the Mend app will
-    # soon run) breaks a policy invariant — days before the version-bump
-    # PR lands. Benign snapshot churn only warns in the log: the pin bump
-    # waits out minimumReleaseAge (7 days), so hard mode would stay red
-    # for up to a week over changes that soft mode + snapshot-sync absorb
-    # automatically anyway.
+    # Daily 10:00 JST.
     - cron: "0 1 * * *"
   workflow_dispatch:
 
@@ -19,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
 
       - name: Resolved-config tests against renovate@latest
         env:

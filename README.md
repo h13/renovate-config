@@ -76,6 +76,9 @@ One PR per group:
 
 ## Development
 
+[mise](https://mise.jdx.dev/) provides node/pnpm;
+`pnpm install --frozen-lockfile --ignore-scripts` installs the
+lockfile-pinned tooling.
 `tests/run.sh` resolves the preset (presets expanded, offline) and checks it
 against a snapshot plus policy invariants; refresh the snapshot with
 `tests/run.sh --update` after reviewing an intended change.

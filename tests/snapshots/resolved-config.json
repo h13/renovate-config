@@ -3253,12 +3253,6 @@
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
-      "description": ["pydantic-ai monorepo", "Group packages from pydantic-ai monorepo together."],
-      "groupName": "pydantic-ai monorepo",
-      "matchSourceUrls": ["https://github.com/pydantic/pydantic-ai"],
-      "matchUpdateTypes": ["digest", "patch", "minor", "major"]
-    },
-    {
       "description": ["quartznet monorepo", "Group packages from quartznet monorepo together."],
       "groupName": "quartznet monorepo",
       "matchSourceUrls": ["https://github.com/quartznet/quartznet"],
