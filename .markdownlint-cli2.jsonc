@@ -2,5 +2,5 @@
   "config": {
     "line-length": false,
   },
-  "ignorePatterns": ["coverage/", "dist/", "node_modules/"],
+  "ignores": ["coverage/**", "dist/**", "node_modules/**"],
 }
