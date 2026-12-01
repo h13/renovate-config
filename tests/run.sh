@@ -46,8 +46,11 @@ LOG="$WORKDIR/renovate-log.jsonl"
 ) >"$LOG" 2>&1 || true # tolerated: engine-mismatch warnings exit non-zero
 
 RESOLVED="$WORKDIR/resolved.json"
-jq -S 'select(.msg == "Full resolved config and hostRules including presets")
-       | .config | del(.hostRules)' "$LOG" >"$RESOLVED"
+# -R + fromjson? skips the non-JSON lines npm/npx prints on a cold cache
+# (CI always hits this; locally only the first run does).
+jq -S -R 'fromjson?
+          | select(.msg == "Full resolved config and hostRules including presets")
+          | .config | del(.hostRules)' "$LOG" >"$RESOLVED"
 if [ ! -s "$RESOLVED" ]; then
   echo "FATAL: could not extract resolved config from renovate output; log tail:" >&2
   tail -20 "$LOG" >&2
