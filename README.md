@@ -76,12 +76,18 @@ One PR per group:
 
 ## Development
 
-[mise](https://mise.jdx.dev/) provides node/pnpm;
-`pnpm install --frozen-lockfile --ignore-scripts` installs the
-lockfile-pinned tooling.
+Setup — requires [mise](https://mise.jdx.dev/) and jq:
+
+```sh
+mise trust && mise install
+pnpm install --frozen-lockfile --ignore-scripts
+```
+
 `tests/run.sh` resolves the preset (presets expanded, offline) and checks it
 against a snapshot plus policy invariants; refresh the snapshot with
-`tests/run.sh --update` after reviewing an intended change.
+`tests/run.sh --update` after reviewing an intended change. CI runs the same
+script plus the lint jobs in
+[validate.yml](.github/workflows/validate.yml).
 
 Automation around the snapshot:
 
