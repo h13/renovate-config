@@ -3,14 +3,6 @@ name: Validate
 permissions:
   contents: read
 
-env:
-  # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: "45.1.0"
-  # renovate: datasource=npm depName=oxfmt
-  OXFMT_VERSION: "0.80.0"
-  # renovate: datasource=npm depName=markdownlint-cli2
-  MARKDOWNLINT_CLI2_VERSION: "0.24.2"
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -23,14 +15,15 @@ on:
       - "*.md"
       - "*.toml"
       - "*.jsonc"
+      - "*.yaml"
       - "tests/**"
+      - ".github/actions/**"
       - ".github/workflows/**"
-  # No path filter: all jobs are required status checks on the protected
-  # main branch, so every pull request must report them.
+      - ".github/zizmor.yml"
+  # No paths: every PR must report the required status checks.
   pull_request:
     branches: [main]
-  # Lets snapshot-sync re-trigger checks on branches it pushes with
-  # GITHUB_TOKEN (such pushes never start workflows by themselves).
+  # Lets snapshot-sync re-trigger checks on its GITHUB_TOKEN pushes.
   workflow_dispatch:
 
 jobs:
@@ -41,8 +34,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup
+
       - name: Validate Renovate config
-        run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator *.json
+        # package.json / package-lock.json are not Renovate configs.
+        run: pnpm exec renovate-config-validator default.json renovate.json
 
   test:
     runs-on: ubuntu-latest
@@ -51,11 +47,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup
+
       - name: Resolved-config tests
         env:
-          # On renovate's own version-bump PRs a snapshot mismatch is the
-          # expected churn: warn there, and let snapshot-sync refresh the
-          # snapshot right after the merge. Invariants always fail hard.
+          # Bump-PR snapshot churn only warns; snapshot-sync refreshes it after merge.
           SNAPSHOT_MODE: ${{ (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'renovate[bot]' && startsWith(github.head_ref, 'renovate/')) && 'soft' || 'hard' }}
         run: tests/run.sh
 
@@ -66,11 +62,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install oxfmt
-        run: npm install -g "oxfmt@${OXFMT_VERSION}"
+      - uses: ./.github/actions/setup
 
       - name: Format check
-        run: oxfmt --check .
+        run: pnpm exec oxfmt --check .
 
   markdownlint:
     runs-on: ubuntu-latest
@@ -79,11 +74,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install markdownlint-cli2
-        run: npm install -g "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}"
+      - uses: ./.github/actions/setup
 
       - name: Lint Markdown
-        run: markdownlint-cli2 '**/*.md'
+        run: pnpm exec markdownlint-cli2 '**/*.md'
 
   actionlint:
     runs-on: ubuntu-latest

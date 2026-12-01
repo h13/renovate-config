@@ -1,22 +1,9 @@
 #!/usr/bin/env bash
-# Resolved-config tests for the preset.
-#
-# Renders the fully resolved Renovate config (presets expanded) from
-# default.json, then:
-#   1. compares it against tests/snapshots/resolved-config.json
-#      (run with --update to refresh the snapshot), and
-#   2. asserts the policy invariants that past bugs violated.
-#
-# Requires: npx (Node.js), jq. Uses the renovate version pinned in
-# .github/workflows/validate.yml so local runs match CI.
-#
-# Environment:
-#   RENOVATE_TEST_VERSION  resolve with this renovate version instead of the
-#                          pin (the canary workflow passes "latest")
-#   SNAPSHOT_MODE=soft     a snapshot mismatch warns instead of failing;
-#                          invariants still fail hard (used on renovate bump
-#                          PRs, where the mismatch is the expected churn and
-#                          snapshot-sync refreshes the file after merge)
+# Resolves default.json (presets expanded, offline) and checks a snapshot
+# plus policy invariants. --update refreshes the snapshot. Needs jq and a
+# `pnpm install --frozen-lockfile --ignore-scripts`'d node_modules.
+# RENOVATE_TEST_VERSION overrides the pin (pnpm dlx); SNAPSHOT_MODE=soft
+# turns a snapshot mismatch into a warning (invariants stay hard).
 # shellcheck disable=SC2016 # $-names in single-quoted assertions are jq variables
 set -euo pipefail
 
@@ -26,22 +13,21 @@ SNAPSHOT_MODE="${SNAPSHOT_MODE:-hard}"
 UPDATE=false
 [ "${1:-}" = "--update" ] && UPDATE=true
 
-pinned_version() { # pinned_version <depName> — reads the version pinned in validate.yml
-  awk -v dep="depName=$1\$" '$0 ~ dep {getline; gsub(/[":]/,"",$2); print $2; exit}' \
-    "$ROOT/.github/workflows/validate.yml"
-}
-RENOVATE_VERSION="${RENOVATE_TEST_VERSION:-$(pinned_version renovate)}"
-OXFMT_VERSION="$(pinned_version oxfmt)"
-if [ -z "$RENOVATE_VERSION" ] || [ -z "$OXFMT_VERSION" ]; then
-  echo "FATAL: could not read pinned versions from validate.yml" >&2
+BIN="$ROOT/node_modules/.bin"
+if [ ! -x "$BIN/oxfmt" ] || { [ -z "${RENOVATE_TEST_VERSION:-}" ] && [ ! -x "$BIN/renovate" ]; }; then
+  echo "FATAL: tools missing; run 'pnpm install --frozen-lockfile --ignore-scripts' first" >&2
   exit 1
 fi
-echo "renovate version: $RENOVATE_VERSION"
+if [ -n "${RENOVATE_TEST_VERSION:-}" ]; then
+  renovate() { pnpm --silent dlx "renovate@$RENOVATE_TEST_VERSION" "$@"; }
+  echo "renovate version: $RENOVATE_TEST_VERSION (ad hoc)"
+else
+  renovate() { "$BIN/renovate" "$@"; }
+  echo "renovate version: $(jq -r '.devDependencies.renovate' "$ROOT/package.json") (lockfile)"
+fi
 
-# ── Resolve config ──────────────────────────────────────────────────
-# default.json is itself a valid repository config (extends only the
-# renovate-internal config:best-practices), so resolving it directly
-# tests the working-tree file with no remote fetch and no network.
+# default.json is itself a valid repo config (extends only renovate-internal
+# presets), so resolving it directly tests the working tree without network.
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
 cp "$ROOT/default.json" "$WORKDIR/renovate.json"
@@ -49,14 +35,11 @@ cp "$ROOT/default.json" "$WORKDIR/renovate.json"
 LOG="$WORKDIR/renovate-log.jsonl"
 (
   cd "$WORKDIR"
-  LOG_FORMAT=json npm_config_engine_strict=false \
-    npx --yes --package "renovate@$RENOVATE_VERSION" -- \
-    renovate --platform=local --dry-run=extract --print-config
-) >"$LOG" 2>&1 || true # tolerated: engine-mismatch warnings exit non-zero
+  LOG_FORMAT=json renovate --platform=local --dry-run=extract --print-config
+) >"$LOG" 2>&1 || true # engine-mismatch warnings exit non-zero
 
 RESOLVED="$WORKDIR/resolved.json"
-# -R + fromjson? skips the non-JSON lines npm/npx prints on a cold cache
-# (CI always hits this; locally only the first run does).
+# fromjson? skips the non-JSON lines a cold pnpm dlx prints.
 jq -S -R 'fromjson?
           | select(.msg == "Full resolved config and hostRules including presets")
           | .config | del(.hostRules)' "$LOG" >"$RESOLVED"
@@ -65,12 +48,10 @@ if [ ! -s "$RESOLVED" ]; then
   tail -20 "$LOG" >&2
   exit 1
 fi
-# Canonical form = the repo's oxfmt style, so `oxfmt --check .` accepts the snapshot.
-npx --yes "oxfmt@$OXFMT_VERSION" "$RESOLVED" >/dev/null 2>&1
+# oxfmt-canonical so `oxfmt --check .` accepts the snapshot.
+"$BIN/oxfmt" "$RESOLVED" >/dev/null 2>&1
 
-# ── 1. Snapshot ─────────────────────────────────────────────────────
-# A snapshot failure does not stop the run: the invariants below still
-# report, so a renovate-bump diff and a real policy break are told apart.
+# Snapshot. A mismatch does not stop the run: the invariants still report.
 fails=0
 if $UPDATE; then
   mkdir -p "$(dirname "$SNAPSHOT")"
@@ -92,7 +73,6 @@ else
   echo "PASS: snapshot"
 fi
 
-# ── 2. Invariants ───────────────────────────────────────────────────
 assert() { # assert <name> <jq-boolean-expression>
   if [ "$(jq "$2" "$RESOLVED")" = "true" ]; then
     echo "PASS: $1"
@@ -102,21 +82,19 @@ assert() { # assert <name> <jq-boolean-expression>
   fi
 }
 
-# A1 (#60): the last npm-scoped minimumReleaseAge rule must say 7 days,
-# beating the 3 days that config:best-practices injects internally.
+# A1 (#60): our 7 days must beat the 3 days config:best-practices injects.
 assert "A1 npm minimumReleaseAge resolves to 7 days" '
   [.packageRules[]
    | select((.matchDatasources // []) | index("npm"))
    | select(has("minimumReleaseAge"))]
   | last.minimumReleaseAge == "7 days"'
 
-# A2 (#46): vulnerability overrides live in vulnerabilityAlerts.
+# A2 (#46)
 assert "A2 vulnerabilityAlerts bypass age and schedule" '
   .vulnerabilityAlerts.minimumReleaseAge == null
   and .vulnerabilityAlerts.schedule == ["at any time"]'
 
-# A3 (#55/#56): the terraform-provider automerge:false rule must come
-# after every unscoped automerge:true rule (last match wins).
+# A3 (#55/#56): last match must win over unscoped automerge:true rules.
 assert "A3 terraform providers automerge:false wins" '
   (.packageRules | map(.matchManagers == ["terraform"] and .automerge == false) | index(true)) as $tf
   | ($tf != null)
@@ -124,21 +102,20 @@ assert "A3 terraform providers automerge:false wins" '
           | select(.value.automerge == true and (.value | has("matchManagers") | not))
           | .key] | max) < $tf'
 
-# A4 (#50): nothing automerges major updates.
+# A4 (#50)
 assert "A4 no automerge for major updates" '
   [.packageRules[]
    | select(.automerge == true)
    | select((.matchUpdateTypes // []) | index("major"))]
   | length == 0'
 
-# A5: the devDependencies catch-all group stays before the specific
-# node groups so they can override it.
+# A5: the catch-all must precede the specific node groups.
 assert "A5 devDependencies catch-all precedes node groups" '
   (.packageRules | map(.groupName == "dev dependencies") | index(true)) as $all
   | (.packageRules | map(.groupName == "oxc toolchain") | index(true)) as $oxc
   | $all != null and $oxc != null and $all < $oxc'
 
-# A6 (#59): release age must be enforced even without a timestamp.
+# A6 (#59)
 assert "A6 minimumReleaseAgeBehaviour is timestamp-required" '
   .minimumReleaseAgeBehaviour == "timestamp-required"'
 
