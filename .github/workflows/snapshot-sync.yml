@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: h13/.github/actions/setup-toolchain@af66c0e08c3d420760ff1884545b3df5d3553171 # main
+      - uses: h13/.github/actions/setup-toolchain@146f7b04b4bfbfd7bf935a30879f2ac18dfc4a57 # v1.2.0
 
       - name: Refresh snapshot (fails if a policy invariant breaks)
         id: refresh
