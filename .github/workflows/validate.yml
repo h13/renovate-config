@@ -34,7 +34,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: ./.github/actions/setup
+      - uses: h13/.github/actions/setup-toolchain@bc4c7deb0e84ee3e0db75f0252ccd20593befb75 # main
 
       - name: Validate Renovate config
         # package.json / package-lock.json are not Renovate configs.
@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: ./.github/actions/setup
+      - uses: h13/.github/actions/setup-toolchain@bc4c7deb0e84ee3e0db75f0252ccd20593befb75 # main
 
       - name: Resolved-config tests
         env:
@@ -62,7 +62,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: ./.github/actions/setup
+      - uses: h13/.github/actions/setup-toolchain@bc4c7deb0e84ee3e0db75f0252ccd20593befb75 # main
 
       - name: Format check
         run: pnpm exec oxfmt --check .
@@ -74,7 +74,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: ./.github/actions/setup
+      - uses: h13/.github/actions/setup-toolchain@bc4c7deb0e84ee3e0db75f0252ccd20593befb75 # main
 
       - name: Lint Markdown
         run: pnpm exec markdownlint-cli2 '**/*.md'
