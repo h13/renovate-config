@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": ["Base Renovate config for h13 repositories"],
+  "description": [
+    "Renovate config for h13 repositories; a single preset covering all stacks. Rules are scoped by manager/depType, so rules for absent stacks never match."
+  ],
   "extends": ["config:best-practices"],
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-required",
@@ -50,6 +52,117 @@
     {
       "matchUpdateTypes": ["major"],
       "addLabels": ["breaking"]
+    },
+    {
+      "description": [
+        "Node.js: catch-all for devDependencies; must stay before the specific groups below so they override it (packageRules apply last-match-wins)"
+      ],
+      "matchDepTypes": ["devDependencies"],
+      "groupName": "dev dependencies"
+    },
+    {
+      "matchPackageNames": [
+        "/^oxlint/",
+        "/^@oxlint\\//",
+        "/^oxfmt/",
+        "/^@oxfmt\\//",
+        "oxlint-tsgolint"
+      ],
+      "groupName": "oxc toolchain"
+    },
+    {
+      "matchPackageNames": ["/^stylelint/", "/^postcss/"],
+      "groupName": "stylelint"
+    },
+    {
+      "matchPackageNames": [
+        "/^jest/",
+        "/^@jest\\//",
+        "/^vitest/",
+        "/^@vitest\\//",
+        "/^@testing-library\\//",
+        "/^mocha/",
+        "/^chai/",
+        "/^sinon/",
+        "c8",
+        "nyc"
+      ],
+      "groupName": "testing"
+    },
+    {
+      "matchPackageNames": ["/^@types\\//"],
+      "groupName": "type definitions"
+    },
+    {
+      "matchPackageNames": [
+        "/^webpack/",
+        "vite",
+        "/^vite-/",
+        "/^@vitejs\\//",
+        "/^esbuild/",
+        "/^rollup/",
+        "/^@rollup\\//",
+        "tsup",
+        "turbopack"
+      ],
+      "groupName": "bundler"
+    },
+    {
+      "matchDepNames": ["pnpm"],
+      "matchManagers": ["npm"],
+      "groupName": "pnpm"
+    },
+    {
+      "matchPackageNames": ["/^@swc\\//", "swc-loader"],
+      "groupName": "swc"
+    },
+    {
+      "description": ["Go"],
+      "matchManagers": ["gomod"],
+      "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"]
+    },
+    {
+      "description": ["PHP: respect composer.json ranges"],
+      "matchManagers": ["composer"],
+      "rangeStrategy": "update-lockfile"
+    },
+    {
+      "matchPackageNames": ["/^phpstan\\//", "nunomaduro/larastan"],
+      "groupName": "phpstan"
+    },
+    {
+      "matchPackageNames": ["/^phpunit\\//"],
+      "groupName": "phpunit"
+    },
+    {
+      "matchPackageNames": ["friendsofphp/php-cs-fixer", "/^symplify\\//", "/^php-cs-fixer/"],
+      "groupName": "code style"
+    },
+    {
+      "matchPackageNames": ["vimeo/psalm", "/^psalm\\//"],
+      "groupName": "psalm"
+    },
+    {
+      "matchPackageNames": ["rector/rector", "/^rector\\//"],
+      "groupName": "rector"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "github actions"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "groupName": "github actions digests"
+    },
+    {
+      "description": [
+        "OpenTofu/Terraform providers: infrastructure changes require review (OpenTofu files are handled by the terraform manager)"
+      ],
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["provider", "required_provider"],
+      "automerge": false
     }
   ],
   "vulnerabilityAlerts": {

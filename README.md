@@ -3,7 +3,7 @@
 [![Validate](https://github.com/h13/renovate-config/actions/workflows/validate.yml/badge.svg)](https://github.com/h13/renovate-config/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Shared [Renovate](https://docs.renovatebot.com/) configuration presets for h13 repositories.
+Shared [Renovate](https://docs.renovatebot.com/) configuration preset for h13 repositories.
 
 ## Usage
 
@@ -15,30 +15,12 @@ Add to your `renovate.json`:
 }
 ```
 
-Or use a stack-specific preset (each preset automatically extends `default`):
+A single preset covers every stack. Rules are scoped by manager and
+dependency type, so rules for stacks a repository doesn't use never match.
 
-```json
-{
-  "extends": ["github>h13/renovate-config:node"]
-}
-```
+## Rules
 
-Combine multiple presets for projects with mixed stacks.
-When combining presets, `packageRules` are merged in order — later presets'
-rules are appended after earlier ones, and Renovate applies them sequentially
-(last match wins for each setting):
-
-```json
-{
-  "extends": ["github>h13/renovate-config:node", "github>h13/renovate-config:github-actions"]
-}
-```
-
-## Presets
-
-### `default`
-
-Base configuration for all repositories.
+### Base
 
 - Extends [`config:best-practices`](https://docs.renovatebot.com/presets-config/#configbest-practices)
 - `minimumReleaseAge`: 7 days
@@ -52,9 +34,7 @@ Base configuration for all repositories.
   same rules (major and production 0.x minor require review)
 - PR limits: 10 concurrent, 4/hour
 
-### `node`
-
-Extends `default` with Node.js rules:
+### Node.js
 
 - Dev dependencies: grouped into single PR
 - oxc toolchain (oxlint, oxfmt): grouped into single PR
@@ -65,16 +45,12 @@ Extends `default` with Node.js rules:
 - swc: grouped into single PR
 - pnpm: own group
 
-### `go`
-
-Extends `default` with Go rules:
+### Go
 
 - `go mod tidy` after dependency updates
 - Automatic import path updates for major version bumps (v2+)
 
-### `php`
-
-Extends `default` with PHP rules:
+### PHP
 
 - `rangeStrategy`: update-lockfile (respect composer.json ranges)
 - PHPStan: grouped into single PR
@@ -83,20 +59,23 @@ Extends `default` with PHP rules:
 - Psalm: grouped into single PR
 - Rector: grouped into single PR
 
-### `github-actions`
-
-Extends `default` with GitHub Actions rules:
+### GitHub Actions
 
 - Minor/patch updates: grouped into single PR
 - Digest updates: grouped into single PR
 - Major updates: individual PRs (not automerged)
 
-### `opentofu`
+### OpenTofu
 
-Extends `default` with OpenTofu rules
-(OpenTofu files are handled by Renovate's `terraform` manager):
+(OpenTofu files are handled by Renovate's `terraform` manager)
 
 - Providers: automerge disabled (infrastructure changes require review)
+
+## Deprecated preset aliases
+
+`node`, `go`, `php`, `github-actions`, and `opentofu` remain as aliases of the
+default preset, so existing `extends` entries keep working. Migrate consumers
+to `github>h13/renovate-config` and these aliases will be removed.
 
 ## Ecosystem
 

@@ -1,11 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": ["Renovate config for Go projects"],
-  "extends": ["github>h13/renovate-config"],
-  "packageRules": [
-    {
-      "matchManagers": ["gomod"],
-      "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"]
-    }
-  ]
+  "description": [
+    "Deprecated alias: all rules now live in the default preset; extend `github>h13/renovate-config` instead"
+  ],
+  "extends": ["github>h13/renovate-config"]
 }
