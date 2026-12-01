@@ -110,4 +110,4 @@ Automation around the snapshot:
 | ------------------------------------------------------------- | ------------------------------------------------------- |
 | [h13/dotfiles](https://github.com/h13/dotfiles)               | Dev environment + `repo-init` (generates renovate.json) |
 | [h13/.github](https://github.com/h13/.github)                 | Reusable CI workflows                                   |
-| [h13/renovate-config](https://github.com/h13/renovate-config) | Shared Renovate presets (this repo)                     |
+| [h13/renovate-config](https://github.com/h13/renovate-config) | Shared Renovate preset (this repo)                      |
