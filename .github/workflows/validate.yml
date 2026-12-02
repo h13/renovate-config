@@ -79,13 +79,7 @@ jobs:
         run: pnpm exec markdownlint-cli2 '**/*.md'
 
   actionlint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: false
-
-      - uses: reviewdog/action-actionlint@ae857e78c1b42b3d0a49637181b09d3d56d402b4 # v1.84.1
+    uses: h13/.github/.github/workflows/ci-actionlint.yml@c807de1510e8d223f352555ddcbf6a1a78fe51eb # v3.1.0
 
   typos:
     runs-on: ubuntu-latest
