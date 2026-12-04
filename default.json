@@ -163,10 +163,23 @@
       "matchManagers": ["terraform"],
       "matchDepTypes": ["provider", "required_provider"],
       "automerge": false
+    },
+    {
+      "description": [
+        "Terraform lockfile maintenance changes provider selections and must go through review like any other provider change, even when a repo opts into lockfile-automerge"
+      ],
+      "matchManagers": ["terraform"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "automerge": false
     }
   ],
   "vulnerabilityAlerts": {
     "minimumReleaseAge": null,
     "schedule": ["at any time"]
+  },
+  "lockFileMaintenance": {
+    "description": [
+      "config:best-practices already schedules the weekly lockfile refresh, which is the only channel that moves vulnerable transitive deps (Renovate's transitive remediation is npm-lockfile-only). It stays non-automerged here because the re-resolution bypasses minimumReleaseAge; repos whose package manager enforces its own release age opt in via the lockfile-automerge preset."
+    ]
   }
 }

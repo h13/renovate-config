@@ -119,6 +119,20 @@ assert "A5 devDependencies catch-all precedes node groups" '
 assert "A6 minimumReleaseAgeBehaviour is timestamp-required" '
   .minimumReleaseAgeBehaviour == "timestamp-required"'
 
+# A8: the preset itself must not automerge lockfile maintenance — its
+# re-resolution bypasses minimumReleaseAge; automerge is opt-in per repo
+# (lockfile-automerge.json) behind a package-manager-side release age.
+assert "A8 lockFileMaintenance not automerged by default" '
+  .lockFileMaintenance.automerge != true'
+
+# A9: terraform lockfile maintenance stays review-gated even when a repo
+# extends the lockfile-automerge preset (packageRules win over top-level).
+assert "A9 terraform lockFileMaintenance automerge:false" '
+  [.packageRules[]
+   | select((.matchManagers // []) | index("terraform"))
+   | select((.matchUpdateTypes // []) | index("lockFileMaintenance"))]
+  | (length > 0) and all(.automerge == false)'
+
 # A7: A1 generalized to every datasource — wherever any rule sets an age,
 # the last matching rule must land at >= 7 days (null resets are exempt).
 assert "A7 no datasource resolves below 7 days" '
