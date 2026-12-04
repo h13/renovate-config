@@ -168,5 +168,11 @@
   "vulnerabilityAlerts": {
     "minimumReleaseAge": null,
     "schedule": ["at any time"]
+  },
+  "lockFileMaintenance": {
+    "description": [
+      "config:best-practices already schedules the weekly lockfile refresh, which is the only channel that moves vulnerable transitive deps (Renovate's transitive remediation is npm-lockfile-only). Without automerge that PR sits unmerged while alerts accumulate (apps-script-fleet#136 sat open for 7 weeks over 16 alerts)."
+    ],
+    "automerge": true
   }
 }
