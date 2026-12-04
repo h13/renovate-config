@@ -1,0 +1,9 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Opt-in: automerge the weekly lock file maintenance PR. Extend this only from a repo whose package manager enforces its own release age on resolution (e.g. pnpm `minimumReleaseAge: 10080` in pnpm-workspace.yaml) — lockfile re-resolution bypasses Renovate's minimumReleaseAge, so without that guard a just-published malicious transitive would land unreviewed. Terraform lockfiles stay review-gated via default.json regardless."
+  ],
+  "lockFileMaintenance": {
+    "automerge": true
+  }
+}

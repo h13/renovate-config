@@ -529,14 +529,13 @@
     "versioning": "maven"
   },
   "lockFileMaintenance": {
-    "automerge": true,
     "branchTopic": "lock-file-maintenance",
     "commitMessageAction": "Lock file maintenance",
     "commitMessageExtra": null,
     "commitMessageTopic": null,
     "description": [
       "Weekly schedule on early Monday mornings (before 4 AM).",
-      "config:best-practices already schedules the weekly lockfile refresh, which is the only channel that moves vulnerable transitive deps (Renovate's transitive remediation is npm-lockfile-only). Without automerge that PR sits unmerged while alerts accumulate (apps-script-fleet#136 sat open for 7 weeks over 16 alerts)."
+      "config:best-practices already schedules the weekly lockfile refresh, which is the only channel that moves vulnerable transitive deps (Renovate's transitive remediation is npm-lockfile-only). It stays non-automerged here because the re-resolution bypasses minimumReleaseAge; repos whose package manager enforces its own release age opt in via the lockfile-automerge preset."
     ],
     "enabled": true,
     "groupName": null,
@@ -6489,6 +6488,14 @@
       ],
       "matchDepTypes": ["provider", "required_provider"],
       "matchManagers": ["terraform"]
+    },
+    {
+      "automerge": false,
+      "description": [
+        "Terraform lockfile maintenance changes provider selections and must go through review like any other provider change, even when a repo opts into lockfile-automerge"
+      ],
+      "matchManagers": ["terraform"],
+      "matchUpdateTypes": ["lockFileMaintenance"]
     }
   ],
   "paket": {
