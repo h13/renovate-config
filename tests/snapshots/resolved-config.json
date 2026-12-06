@@ -672,7 +672,15 @@
     },
     {
       "matchDatasources": ["maven"],
-      "matchDepTypes": ["compile", "provided", "runtime", "system", "import", "parent"],
+      "matchDepTypes": [
+        "compile",
+        "provided",
+        "runtime",
+        "system",
+        "import",
+        "parent",
+        "parent-root"
+      ],
       "semanticCommitType": "fix"
     },
     {
@@ -683,6 +691,56 @@
     {
       "matchDepTypes": ["dependencies", "extras"],
       "matchManagers": ["poetry"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["optionalDependencies", "peerDependencies"],
+      "matchManagers": ["npm"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["workspace.dependencies"],
+      "matchManagers": ["cargo"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["project.dependencies"],
+      "matchManagers": ["pep723"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["replace"],
+      "matchManagers": ["gomod"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["runtime"],
+      "matchManagers": ["cpanfile", "gemspec"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["prod"],
+      "matchManagers": ["mix"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["packages"],
+      "matchManagers": ["pipenv"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["extra", "install"],
+      "matchManagers": ["setup-cfg"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["requires"],
+      "matchManagers": ["conan"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchDepTypes": ["deps"],
+      "matchManagers": ["julia"],
       "semanticCommitType": "fix"
     },
     {
@@ -3253,6 +3311,12 @@
       "description": ["protobuf monorepo", "Group packages from protobuf monorepo together."],
       "groupName": "protobuf monorepo",
       "matchSourceUrls": ["https://github.com/protocolbuffers/protobuf"],
+      "matchUpdateTypes": ["digest", "patch", "minor", "major"]
+    },
+    {
+      "description": ["pydantic-ai monorepo", "Group packages from pydantic-ai monorepo together."],
+      "groupName": "pydantic-ai monorepo",
+      "matchSourceUrls": ["https://github.com/pydantic/pydantic-ai"],
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
