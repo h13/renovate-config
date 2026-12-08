@@ -6555,6 +6555,7 @@
     },
     {
       "automerge": false,
+      "dependencyDashboardApproval": true,
       "description": [
         "Terraform lockfile maintenance changes provider selections and must go through review like any other provider change, even when a repo opts into lockfile-automerge"
       ],

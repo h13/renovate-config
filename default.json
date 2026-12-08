@@ -170,7 +170,8 @@
       ],
       "matchManagers": ["terraform"],
       "matchUpdateTypes": ["lockFileMaintenance"],
-      "automerge": false
+      "automerge": false,
+      "dependencyDashboardApproval": true
     }
   ],
   "vulnerabilityAlerts": {
