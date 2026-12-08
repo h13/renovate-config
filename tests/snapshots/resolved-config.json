@@ -6555,11 +6555,19 @@
     },
     {
       "automerge": false,
+      "dependencyDashboardApproval": true,
       "description": [
         "Terraform lockfile maintenance changes provider selections and must go through review like any other provider change, even when a repo opts into lockfile-automerge"
       ],
       "matchManagers": ["terraform"],
       "matchUpdateTypes": ["lockFileMaintenance"]
+    },
+    {
+      "dependencyDashboardApproval": true,
+      "description": [
+        "Temporary (HCSEC-2026-64): hold HashiCorp releases behind dashboard approval until HashiCorp announces its signing-key rotation; then remove this rule and dependencyDashboardApproval from the terraform lockfile rule above. https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844"
+      ],
+      "matchPackageNames": ["/(^|/)hashicorp\\//i"]
     }
   ],
   "paket": {
