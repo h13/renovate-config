@@ -33,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: h13/.github/actions/setup-toolchain@1e41d76a661e2835b0cf9df2c85d588f9f0308f7 # v3.0.0
+      - uses: h13/.github/actions/setup-toolchain@c807de1510e8d223f352555ddcbf6a1a78fe51eb # v3.1.0
 
       - name: Validate Renovate config
         # package.json / package-lock.json are not Renovate configs.
@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: h13/.github/actions/setup-toolchain@1e41d76a661e2835b0cf9df2c85d588f9f0308f7 # v3.0.0
+      - uses: h13/.github/actions/setup-toolchain@c807de1510e8d223f352555ddcbf6a1a78fe51eb # v3.1.0
 
       - name: Resolved-config tests
         env:
@@ -61,7 +61,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: h13/.github/actions/setup-toolchain@1e41d76a661e2835b0cf9df2c85d588f9f0308f7 # v3.0.0
+      - uses: h13/.github/actions/setup-toolchain@c807de1510e8d223f352555ddcbf6a1a78fe51eb # v3.1.0
 
       - name: Format check
         run: pnpm exec oxfmt --check .
@@ -73,7 +73,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: h13/.github/actions/setup-toolchain@1e41d76a661e2835b0cf9df2c85d588f9f0308f7 # v3.0.0
+      - uses: h13/.github/actions/setup-toolchain@c807de1510e8d223f352555ddcbf6a1a78fe51eb # v3.1.0
 
       - name: Lint Markdown
         run: pnpm exec markdownlint-cli2 '**/*.md'
@@ -88,7 +88,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
+      - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
 
   zizmor:
     uses: h13/.github/.github/workflows/ci-zizmor.yml@c807de1510e8d223f352555ddcbf6a1a78fe51eb # v3.1.0
