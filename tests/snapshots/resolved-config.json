@@ -101,6 +101,13 @@
       }
     },
     "managerFilePatterns": ["/(^|/)bun\\.lockb?$/", "/(^|/)package\\.json$/"],
+    "packageRules": [
+      {
+        "enabled": false,
+        "matchDepTypes": ["/^bun\\.catalog\\./"],
+        "matchUpdateTypes": ["replacement"]
+      }
+    ],
     "prBodyDefinitions": {
       "Change": "[{{#if displayFrom}}`{{{displayFrom}}}` → {{else}}{{#if currentValue}}`{{{currentValue}}}` → {{/if}}{{/if}}{{#if displayTo}}`{{{displayTo}}}`{{else}}`{{{newValue}}}`{{/if}}]({{#if packageName}}https://renovatebot.com/diffs/npm/{{replace '/' '%2f' packageName}}/{{{currentVersion}}}/{{{newVersion}}}{{/if}})"
     }
@@ -322,6 +329,9 @@
     "managerFilePatterns": ["/(^|/)\\.drone\\.yml$/"]
   },
   "dryRun": "extract",
+  "elm": {
+    "managerFilePatterns": ["/(^|/)elm\\.json$/"]
+  },
   "enabled": true,
   "enabledManagers": [],
   "encrypted": null,
@@ -1914,6 +1924,12 @@
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
+      "description": ["drizzle-orm monorepo", "Group packages from drizzle-orm monorepo together."],
+      "groupName": "drizzle-orm monorepo",
+      "matchSourceUrls": ["https://github.com/drizzle-team/drizzle-orm"],
+      "matchUpdateTypes": ["digest", "patch", "minor", "major"]
+    },
+    {
       "description": ["dropwizard monorepo", "Group packages from dropwizard monorepo together."],
       "groupName": "dropwizard monorepo",
       "matchSourceUrls": ["https://github.com/dropwizard/dropwizard"],
@@ -2707,7 +2723,7 @@
     {
       "description": ["lexical monorepo", "Group packages from lexical monorepo together."],
       "groupName": "lexical monorepo",
-      "matchSourceUrls": ["https://github.com/facebook/lexical"],
+      "matchSourceUrls": ["https://github.com/facebook/lexical", "https://github.com/meta/lexical"],
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
@@ -2847,6 +2863,15 @@
       "description": ["mockito monorepo", "Group packages from mockito monorepo together."],
       "groupName": "mockito monorepo",
       "matchSourceUrls": ["https://github.com/mockito/mockito"],
+      "matchUpdateTypes": ["digest", "patch", "minor", "major"]
+    },
+    {
+      "description": [
+        "module-federation monorepo",
+        "Group packages from module-federation monorepo together."
+      ],
+      "groupName": "module-federation monorepo",
+      "matchSourceUrls": ["https://github.com/module-federation/core"],
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
@@ -3001,6 +3026,12 @@
       "description": ["okhttp monorepo", "Group packages from okhttp monorepo together."],
       "groupName": "okhttp monorepo",
       "matchSourceUrls": ["https://github.com/square/okhttp"],
+      "matchUpdateTypes": ["digest", "patch", "minor", "major"]
+    },
+    {
+      "description": ["okio monorepo", "Group packages from okio monorepo together."],
+      "groupName": "okio monorepo",
+      "matchSourceUrls": ["https://github.com/lysine-dev/okio", "https://github.com/square/okio"],
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
@@ -4149,6 +4180,12 @@
       ],
       "groupName": "vanilla-extract monorepo",
       "matchSourceUrls": ["https://github.com/vanilla-extract-css/vanilla-extract"],
+      "matchUpdateTypes": ["digest", "patch", "minor", "major"]
+    },
+    {
+      "description": ["varlock monorepo", "Group packages from varlock monorepo together."],
+      "groupName": "varlock monorepo",
+      "matchSourceUrls": ["https://github.com/dmno-dev/varlock"],
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
@@ -5416,6 +5453,13 @@
       "replacementName": "motion"
     },
     {
+      "matchCurrentVersion": ">=4.0.0",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["@frsource/cypress-plugin-visual-regression-diff"],
+      "replacementName": "@pixsame/cypress-plugin-visual-regression-diff",
+      "replacementVersion": "1.0.0"
+    },
+    {
       "matchCurrentVersion": ">=3.0.0",
       "matchDatasources": ["npm"],
       "matchPackageNames": ["@fseehawer/react-circular-slider"],
@@ -5471,6 +5515,48 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["/^k8s\\.gcr\\.io/.+$/"],
       "replacementNameTemplate": "{{{replace 'k8s\\.gcr\\.io/' 'registry.k8s.io/' packageName}}}"
+    },
+    {
+      "matchCurrentValue": "/^v\\d[^-]*$/",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gcr.io/kaniko-project/executor"],
+      "replacementName": "ghcr.io/osscontainertools/kaniko",
+      "replacementVersion": "v1.24.1"
+    },
+    {
+      "matchCurrentValue": "/^v\\d[^-]*-debug$/",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gcr.io/kaniko-project/executor"],
+      "replacementName": "ghcr.io/osscontainertools/kaniko",
+      "replacementVersion": "v1.24.1-debug"
+    },
+    {
+      "matchCurrentValue": "/^v\\d[^-]*-slim$/",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gcr.io/kaniko-project/executor"],
+      "replacementName": "ghcr.io/osscontainertools/kaniko",
+      "replacementVersion": "v1.24.1-slim"
+    },
+    {
+      "matchCurrentValue": "/^v\\d[^-]*$/",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gcr.io/kaniko-project/warmer"],
+      "replacementName": "ghcr.io/osscontainertools/kaniko",
+      "replacementVersion": "v1.24.1-warmer"
+    },
+    {
+      "matchCurrentValue": "/^(latest|debug|slim)$/",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gcr.io/kaniko-project/executor"],
+      "replacementName": "ghcr.io/osscontainertools/kaniko",
+      "replacementVersionTemplate": "{{{currentValue}}}"
+    },
+    {
+      "matchCurrentValue": "/^latest$/",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gcr.io/kaniko-project/warmer"],
+      "replacementName": "ghcr.io/osscontainertools/kaniko",
+      "replacementVersion": "warmer"
     },
     {
       "matchCurrentVersion": "[3,4)",
@@ -6689,7 +6775,7 @@
     "managerFilePatterns": ["/(^|/)pubspec\\.ya?ml$/"]
   },
   "puppet": {
-    "managerFilePatterns": ["/(^|/)Puppetfile$/"]
+    "managerFilePatterns": ["/(^|/)Puppetfile$/", "/(^|/)metadata\\.json$/"]
   },
   "pyenv": {
     "managerFilePatterns": ["/(^|/)\\.python-version$/"],
@@ -6700,6 +6786,9 @@
     "managerFilePatterns": ["/.+\\.container$/", "/.+\\.image$/", "/.+\\.volume$/"]
   },
   "rangeStrategy": "auto",
+  "rebar": {
+    "managerFilePatterns": ["/(^|/)rebar\\.config$/"]
+  },
   "rebaseLabel": "rebase",
   "rebaseWhen": "auto",
   "recreateWhen": "auto",
